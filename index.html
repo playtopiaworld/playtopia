@@ -415,7 +415,9 @@ async function loadPlayerProfile(user) {
   coins = Number(profile.coins) || 0;
   gamesPlayed = Number(profile.games_played) || 0;
 
-  walletBalance.textContent = coins.toLocaleString() + " 🪙";
+  walletBalance.textContent = coins.toLocaleString() + " 🪙"
+  walletGames.textContent = gamesPlayed.toLocaleString();
+
   updateDashboard();
 
   const { data: transactions, error: transactionError } =
