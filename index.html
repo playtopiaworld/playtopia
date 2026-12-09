@@ -239,35 +239,64 @@ document.getElementById("gameArea").style.display = "none";
 }
 
 function startGame(){
-clearInterval(timer);
-score = 0;
-time = 15;
-playing = true;
 
-document.getElementById("score").textContent = score;
-document.getElementById("time").textContent = time;
-document.getElementById("target").disabled = false;
+async function startGame() {
+  if (playing) return;
 
-gamesPlayed++;
-save();
+  playing = true;
 
-timer = setInterval(()=>{
-time--;
-document.getElementById("time").textContent = time;
+  const { data: roundId, error: startError } =
+    await supabaseClient.rpc("start_game_round");
 
-if(time <= 0){
-clearInterval(timer);
-playing = false;
-document.getElementById("target").disabled = true;
+  if (startError) {
+    playing = false;
+    alert("Unable to start game. Please sign in or try again.");
+    console.error(startError.message);
+    return;
+  }
 
-let earned = Math.min(score,100);
-coins += earned;
-save();
+  activeRoundId = roundId;
 
-alert("Game over! You earned " + earned + " demo coins!");
+  clearInterval(timer);
+  score = 0;
+  time = 15;
+
+  document.getElementById("score").textContent = score;
+  document.getElementById("time").textContent = time;
+  document.getElementById("target").disabled = false;
+
+  timer = setInterval(async () => {
+    time--;
+    document.getElementById("time").textContent = time;
+
+    if (time <= 0) {
+      clearInterval(timer);
+      playing = false;
+      document.getElementById("target").disabled = true;
+
+      const { data, error } = await supabaseClient.rpc(
+        "finish_game_round",
+        { p_round_id: activeRoundId }
+      );
+
+      activeRoundId = null;
+
+      if (error) {
+        alert("Game finished, but the reward could not be saved. Please contact support.");
+        console.error("Game reward error:", error.message);
+        return;
+      }
+
+      coins = Number(data[0].coins);
+      gamesPlayed = Number(data[0].games_played);
+
+      updateDashboard();
+
+      alert("Game over! You earned 10 demo coins! 🎉");
+    }
+  }, 1000);
 }
-},1000);
-}
+  
 
 function hitStar(){
 if(!playing)return;
