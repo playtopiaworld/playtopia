@@ -414,6 +414,48 @@ logoutButton.addEventListener("click", async () => {
   }
 });
 
+
+// EDIT PLAYER USERNAME
+
+document.getElementById("editProfileButton").addEventListener("click", async () => {
+  const newUsername = prompt("Enter your new username:");
+
+  if (!newUsername || !newUsername.trim()) {
+    return;
+  }
+
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    alert("Please sign in again.");
+    return;
+  }
+
+  const username = newUsername.trim();
+
+  if (username.length > 30) {
+    alert("Username must be 30 characters or less.");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("profiles")
+    .update({ username: username })
+    .eq("id", userData.user.id);
+
+  if (error) {
+    alert("Unable to update username: " + error.message);
+    return;
+  }
+
+  profileUsername.textContent = username;
+  userName.textContent = username;
+
+  alert("Username updated successfully! 🩷");
+});
+  
+  
 // CHECK EXISTING SESSION
 
 supabaseClient.auth.getSession().then(({ data, error }) => {
