@@ -356,8 +356,10 @@ const supabaseClient = window.supabase.createClient(
 );
 
 
+
 async function loadPlayerProfile(user) {
   profileBox.style.display = "block";
+  walletBox.style.display = "block";
   profileEmail.textContent = user.email || "";
 
   const { data: profile, error } = await supabaseClient
@@ -368,6 +370,7 @@ async function loadPlayerProfile(user) {
 
   if (error || !profile) {
     profileUsername.textContent = "Unable to load profile";
+    transactionHistory.textContent = "Unable to load wallet.";
     console.error("Profile error:", error?.message || "Profile not found");
     return;
   }
@@ -384,8 +387,47 @@ async function loadPlayerProfile(user) {
   coins = Number(profile.coins) || 0;
   gamesPlayed = Number(profile.games_played) || 0;
 
+  walletBalance.textContent = coins.toLocaleString() + " 🪙";
   updateDashboard();
+
+  const { data: transactions, error: transactionError } =
+    await supabaseClient
+      .from("wallet_transactions")
+      .select("amount, reason, created_at")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(30);
+
+  if (transactionError) {
+    console.error("Transaction error:", transactionError.message);
+    transactionHistory.textContent = "Unable to load transactions.";
+    return;
+  }
+
+  if (!transactions || transactions.length === 0) {
+    transactionHistory.textContent = "No transactions yet.";
+    return;
+  }
+
+  transactionHistory.innerHTML = transactions.map(transaction => {
+    const date = new Date(transaction.created_at).toLocaleString();
+
+    const amount = Number(transaction.amount);
+    const sign = amount > 0 ? "+" : "";
+
+    return `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;border-bottom:1px solid #eee;gap:10px">
+        <div>
+          <strong>${transaction.reason}</strong>
+          <br>
+          <small>${date}</small>
+        </div>
+        <strong>${sign}${amount} 🪙</strong>
+      </div>
+    `;
+  }).join("");
 }
+  
   
 
 function updateAuthUI(session) {
@@ -411,6 +453,7 @@ function updateAuthUI(session) {
     googleLogin.disabled = false;
     userBox.style.display = "none";
     profileBox.style.display = "none";
+    walletBox.style.display = "none";
 
     authMessage.textContent = "Sign in to your account to get started.";
   }
