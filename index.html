@@ -1,13 +1,12 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Playtopia Earn</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  
-<title>Playtopia Earn</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f7f5ff;color:#282342}
@@ -27,7 +26,7 @@ main{max-width:1050px;margin:auto;padding:22px 16px}
 .daily{background:#fff1c9;padding:18px;border-radius:15px}
 button{cursor:pointer}
 .reward{border:0;background:#7855e9;color:white;padding:12px 18px;border-radius:10px;font-weight:bold}
-.reward:disabled{background:#aaa}
+.reward:disabled{background:#aaa;cursor:not-allowed}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:15px}
 .game{background:white;border-radius:16px;overflow:hidden;box-shadow:0 3px 12px #ddd}
 .thumb{height:120px;display:grid;place-items:center;font-size:55px}
@@ -38,10 +37,12 @@ button{cursor:pointer}
 #target{font-size:55px;border:0;background:#ffe1ef;border-radius:50%;padding:20px}
 #target:disabled{opacity:.5}
 #search{width:100%;padding:14px;border:1px solid #ddd;border-radius:12px;margin-top:10px;font-size:15px}
+#authBox{background:white;padding:22px;border-radius:18px;margin:20px auto;max-width:600px;text-align:center;box-shadow:0 3px 12px #ddd}
 footer{text-align:center;background:#282342;color:white;padding:25px;margin-top:40px}
 .note{font-size:12px;color:#777}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -53,21 +54,21 @@ footer{text-align:center;background:#282342;color:white;padding:25px;margin-top:
 </nav>
 </header>
 
+<section id="authBox">
+<h2>💜 Welcome to Playtopia!</h2>
+<p id="authMessage">Sign in to your account to get started.</p>
 
-<section id="authBox" style="background:white;padding:22px;border-radius:18px;margin:20px auto;text-align:center;box-shadow:0 3px 12px #ddd">
-  <h2>💜 Welcome to Playtopia!</h2>
-  <p id="authMessage">Sign in to your account to get started.</p>
+<button id="googleLogin" class="reward">
+Continue with Google
+</button>
 
-  <button id="googleLogin" class="reward">
-    Continue with Google
-  </button>
-
-  <div id="userBox" style="display:none">
-    <p>Welcome, <strong id="userName"></strong>! 🩷</p>
-    <button id="logoutButton" class="reward">Logout</button>
-  </div>
+<div id="userBox" style="display:none">
+<p>Welcome, <strong id="userName"></strong>! 🩷</p>
+<button id="logoutButton" class="reward">Logout</button>
+</div>
 </section>
-  <main id="home">
+
+<main id="home">
 
 <section class="hero">
 <h1>Play. Collect. Earn. 🪙</h1>
@@ -94,14 +95,14 @@ footer{text-align:center;background:#282342;color:white;padding:25px;margin-top:
 <div class="daily">
 <h3>Claim your daily bonus!</h3>
 <p>Visit Playtopia and collect your daily 10 demo coins.</p>
-<button class="reward" id="dailyButton" onclick="claimDaily()">Claim Reward</button>
+<button class="reward" id="dailyButton">Claim Reward</button>
 <p id="dailyMessage"></p>
 </div>
 </section>
 
 <section class="section" id="games">
 <h2>🕹️ Play Games</h2>
-<input id="search" placeholder="🔎 Search games..." oninput="renderGames()">
+<input id="search" placeholder="🔎 Search games...">
 <div class="grid" id="gameList"></div>
 </section>
 
@@ -110,9 +111,9 @@ footer{text-align:center;background:#282342;color:white;padding:25px;margin-top:
 <p>Catch as many stars as you can in 15 seconds!</p>
 <h3>Score: <span id="score">0</span></h3>
 <h3>Time: <span id="time">15</span>s</h3>
-<button id="target" onclick="hitStar()" disabled>⭐</button>
-<p><button class="play" onclick="startGame()">Start Game</button></p>
-<button onclick="closeGame()">Close Game</button>
+<button id="target" disabled>⭐</button>
+<p><button class="play" id="startButton">Start Game</button></p>
+<button id="closeButton">Close Game</button>
 <p class="note">Demo reward: 1 coin per star, maximum 100 coins per round.</p>
 </section>
 
@@ -125,11 +126,17 @@ footer{text-align:center;background:#282342;color:white;padding:25px;margin-top:
 </footer>
 
 <script>
-let coins=Number(localStorage.getItem("ptCoins"))||0;
-let gamesPlayed=Number(localStorage.getItem("ptGames"))||0;
-let score=0,time=15,playing=false,timer;
 
-const games=[
+// PLAYTOPIA GAME SYSTEM
+
+let coins = Number(localStorage.getItem("ptCoins")) || 0;
+let gamesPlayed = Number(localStorage.getItem("ptGames")) || 0;
+let score = 0;
+let time = 15;
+let playing = false;
+let timer;
+
+const games = [
 {name:"Catch the Star",emoji:"⭐",color:"#ffe4a8",description:"Catch stars and collect demo coins!",play:true},
 {name:"Puzzle World",emoji:"🧩",color:"#d7eaff",description:"Challenge your mind!"},
 {name:"Brain Challenge",emoji:"🧠",color:"#ead9ff",description:"Test your thinking skills!"},
@@ -145,94 +152,122 @@ updateDashboard();
 }
 
 function updateDashboard(){
-document.getElementById("coins").textContent=coins;
-document.getElementById("gamesPlayed").textContent=gamesPlayed;
+document.getElementById("coins").textContent = coins;
+document.getElementById("gamesPlayed").textContent = gamesPlayed;
 }
 
 function claimDaily(){
-let today=new Date().toLocaleDateString();
-if(localStorage.getItem("ptDaily")===today){
-document.getElementById("dailyMessage").textContent="You already claimed today's reward!";
+let today = new Date().toLocaleDateString();
+
+if(localStorage.getItem("ptDaily") === today){
+document.getElementById("dailyMessage").textContent = "You already claimed today's reward!";
 return;
 }
-coins+=10;
+
+coins += 10;
 localStorage.setItem("ptDaily",today);
 save();
-document.getElementById("dailyMessage").textContent="You received 10 demo coins! 🎉";
-document.getElementById("dailyButton").disabled=true;
+
+document.getElementById("dailyMessage").textContent = "You received 10 demo coins! 🎉";
+document.getElementById("dailyButton").disabled = true;
 }
 
 function renderGames(){
-let q=document.getElementById("search").value.toLowerCase();
-let filtered=games.filter(g=>g.name.toLowerCase().includes(q));
-document.getElementById("gameList").innerHTML=filtered.map(g=>`
+let q = document.getElementById("search").value.toLowerCase();
+
+let filtered = games.filter(g =>
+g.name.toLowerCase().includes(q)
+);
+
+document.getElementById("gameList").innerHTML = filtered.map((g,index)=>`
 <div class="game">
 <div class="thumb" style="background:${g.color}">${g.emoji}</div>
 <div class="game-info">
 <h3>${g.name}</h3>
 <p>${g.description}</p>
-<button class="play" onclick="${g.play?'openGame()':'alert(\\'Coming soon!\\')'}">Play Now</button>
+<button class="play" data-game="${games.indexOf(g)}">Play Now</button>
 </div>
-</div>`).join("");
+</div>
+`).join("");
+
+document.querySelectorAll("[data-game]").forEach(button=>{
+button.addEventListener("click",()=>{
+let game = games[Number(button.dataset.game)];
+
+if(game.play){
+openGame();
+}else{
+alert("Coming soon!");
+}
+});
+});
 }
 
 function openGame(){
-document.getElementById("gameArea").style.display="block";
+document.getElementById("gameArea").style.display = "block";
 document.getElementById("gameArea").scrollIntoView({behavior:"smooth"});
 }
 
 function closeGame(){
 clearInterval(timer);
-playing=false;
-document.getElementById("target").disabled=true;
-document.getElementById("gameArea").style.display="none";
+playing = false;
+document.getElementById("target").disabled = true;
+document.getElementById("gameArea").style.display = "none";
 }
 
 function startGame(){
 clearInterval(timer);
-score=0;
-time=15;
-playing=true;
-document.getElementById("score").textContent=score;
-document.getElementById("time").textContent=time;
-document.getElementById("target").disabled=false;
+score = 0;
+time = 15;
+playing = true;
+
+document.getElementById("score").textContent = score;
+document.getElementById("time").textContent = time;
+document.getElementById("target").disabled = false;
+
 gamesPlayed++;
 save();
 
-timer=setInterval(()=>{
+timer = setInterval(()=>{
 time--;
-document.getElementById("time").textContent=time;
-if(time<=0){
+document.getElementById("time").textContent = time;
+
+if(time <= 0){
 clearInterval(timer);
-playing=false;
-document.getElementById("target").disabled=true;
-let earned=Math.min(score,100);
-coins+=earned;
+playing = false;
+document.getElementById("target").disabled = true;
+
+let earned = Math.min(score,100);
+coins += earned;
 save();
-alert("Game over! You earned "+earned+" demo coins!");
+
+alert("Game over! You earned " + earned + " demo coins!");
 }
 },1000);
 }
 
 function hitStar(){
 if(!playing)return;
+
 score++;
-document.getElementById("score").textContent=score;
+document.getElementById("score").textContent = score;
 }
 
-if(localStorage.getItem("ptDaily")===new Date().toLocaleDateString()){
-document.getElementById("dailyButton").disabled=true;
-document.getElementById("dailyMessage").textContent="Daily reward already claimed!";
+document.getElementById("dailyButton").addEventListener("click",claimDaily);
+document.getElementById("search").addEventListener("input",renderGames);
+document.getElementById("target").addEventListener("click",hitStar);
+document.getElementById("startButton").addEventListener("click",startGame);
+document.getElementById("closeButton").addEventListener("click",closeGame);
+
+if(localStorage.getItem("ptDaily") === new Date().toLocaleDateString()){
+document.getElementById("dailyButton").disabled = true;
+document.getElementById("dailyMessage").textContent = "Daily reward already claimed!";
 }
 
-// PLAYTOPIA SUPABASE AUTHENTICATION
+// SUPABASE GOOGLE AUTHENTICATION
+
 const PLAYTOPIA_URL = "https://ovkixjyalcathoxodcrb.supabase.co";
 const PLAYTOPIA_KEY = "sb_publishable_zLKLgJye4uvJycVLSr27KA_C0cOl1lE";
-
-const supabaseClient = window.supabase.createClient(
-  PLAYTOPIA_URL,
-  PLAYTOPIA_KEY
-);
 
 const googleLogin = document.getElementById("googleLogin");
 const logoutButton = document.getElementById("logoutButton");
@@ -240,70 +275,87 @@ const authMessage = document.getElementById("authMessage");
 const userBox = document.getElementById("userBox");
 const userName = document.getElementById("userName");
 
-function updateAuthUI(session) {
-  if (session && session.user) {
-    const user = session.user;
+let supabaseClient = null;
 
-    googleLogin.style.display = "none";
-    userBox.style.display = "block";
+function updateAuthUI(session){
+if(session && session.user){
+const user = session.user;
 
-    userName.textContent =
-      user.user_metadata?.full_name ||
-      user.user_metadata?.name ||
-      user.email;
+googleLogin.style.display = "none";
+userBox.style.display = "block";
 
-    authMessage.textContent = "You are successfully signed in! 🩷";
-  } else {
-    googleLogin.style.display = "inline-block";
-    userBox.style.display = "none";
-    authMessage.textContent = "Sign in to your account to get started.";
-  }
+userName.textContent =
+user.user_metadata?.full_name ||
+user.user_metadata?.name ||
+user.email ||
+"Player";
+
+authMessage.textContent = "You are successfully signed in! 🩷";
+}else{
+googleLogin.style.display = "inline-block";
+googleLogin.disabled = false;
+userBox.style.display = "none";
+authMessage.textContent = "Sign in to your account to get started.";
+}
 }
 
-// Google Sign-In
-  googleLogin.addEventListener("click", async () => {
-  alert("Playtopia button is working!");
-  googleLogin.disabled = true;
-  authMessage.textContent = "Connecting to Google...";
+if(window.supabase && window.supabase.createClient){
 
-  const { error } = await supabaseClient.auth.signInWithOAuth({
-    provider: "google",
-    options: {
-      redirectTo: window.location.origin + window.location.pathname
-    }
-  });
+supabaseClient = window.supabase.createClient(
+PLAYTOPIA_URL,
+PLAYTOPIA_KEY
+);
 
-  if (error) {
-    authMessage.textContent = "Login error: " + error.message;
-    googleLogin.disabled = false;
-  }
+googleLogin.addEventListener("click",async()=>{
+googleLogin.disabled = true;
+authMessage.textContent = "Connecting to Google...";
+
+try{
+const {error} = await supabaseClient.auth.signInWithOAuth({
+provider:"google",
+options:{
+redirectTo:window.location.origin + window.location.pathname
+}
 });
 
-// Logout
-logoutButton.addEventListener("click", async () => {
-  const { error } = await supabaseClient.auth.signOut();
-
-  if (error) {
-    alert("Logout error: " + error.message);
-  }
+if(error){
+authMessage.textContent = "Login error: " + error.message;
+googleLogin.disabled = false;
+}
+}catch(error){
+authMessage.textContent = "Login error: " + error.message;
+googleLogin.disabled = false;
+}
 });
 
-// Check existing session
-supabaseClient.auth.getSession().then(({ data, error }) => {
-  if (error) {
-    authMessage.textContent = error.message;
-    return;
-  }
-  updateAuthUI(data.session);
+logoutButton.addEventListener("click",async()=>{
+const {error} = await supabaseClient.auth.signOut();
+
+if(error){
+alert("Logout error: " + error.message);
+}
 });
 
-// Listen for login/logout changes
-supabaseClient.auth.onAuthStateChange((event, session) => {
-  updateAuthUI(session);
+supabaseClient.auth.getSession().then(({data,error})=>{
+if(error){
+authMessage.textContent = "Session error: " + error.message;
+return;
+}
+updateAuthUI(data.session);
 });
-  
+
+supabaseClient.auth.onAuthStateChange((event,session)=>{
+updateAuthUI(session);
+});
+
+}else{
+authMessage.textContent = "Unable to load login service. Please refresh the page.";
+googleLogin.disabled = true;
+}
+
 updateDashboard();
 renderGames();
+
 </script>
 
 </body>
