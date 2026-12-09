@@ -4,122 +4,213 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Playtopia - Play Free Games Online</title>
+<title>Playtopia Earn</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f7f5ff;color:#282342}
-header{background:#fff;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 12px #ddd;position:sticky;top:0;z-index:5}
-.logo{font-size:25px;font-weight:900;color:#7855e9}
-nav a{margin-left:16px;text-decoration:none;color:#554d69;font-weight:bold}
-.hero{text-align:center;padding:65px 20px;background:linear-gradient(120deg,#dcd0ff,#ffe1ef)}
-.hero h1{font-size:clamp(32px,6vw,52px);margin:0 0 12px}
+header{background:white;padding:16px 5%;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 12px #ddd;position:sticky;top:0;z-index:5}
+.logo{font-size:22px;font-weight:900;color:#7855e9}
+nav a{margin-left:12px;text-decoration:none;color:#554d69;font-weight:bold;font-size:13px}
+main{max-width:1050px;margin:auto;padding:22px 16px}
+.hero{background:linear-gradient(120deg,#dcd0ff,#ffe1ef);padding:30px 20px;border-radius:20px;text-align:center}
+.hero h1{font-size:32px;margin:5px}
 .hero p{color:#554d69}
-.search{max-width:500px;width:90%;padding:15px;border:0;border-radius:30px;margin-top:20px;font-size:16px;box-shadow:0 3px 12px #bbb}
-main{max-width:1100px;margin:auto;padding:30px 18px}
-.categories{display:flex;gap:10px;overflow-x:auto;padding:12px 0}
-.categories button{border:0;background:white;padding:12px 18px;border-radius:25px;white-space:nowrap;cursor:pointer}
-.categories button.active{background:#7855e9;color:white}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px}
-.game{background:white;border-radius:17px;overflow:hidden;box-shadow:0 3px 12px #ddd;transition:.2s}
-.game:hover{transform:translateY(-4px)}
-.thumb{height:140px;display:grid;place-items:center;font-size:65px}
-.game-info{padding:15px}
-.game-info h3{margin:0 0 7px}
+.wallet{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:20px 0}
+.wallet-card{background:white;padding:20px;border-radius:16px;box-shadow:0 3px 12px #ddd}
+.wallet-card p{margin:0;color:#777;font-size:13px}
+.wallet-card h2{margin:10px 0 0;color:#7855e9}
+.section{margin-top:28px}
+.section h2{font-size:21px}
+.daily{background:#fff1c9;padding:18px;border-radius:15px}
+button{cursor:pointer}
+.reward{border:0;background:#7855e9;color:white;padding:12px 18px;border-radius:10px;font-weight:bold}
+.reward:disabled{background:#aaa}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:15px}
+.game{background:white;border-radius:16px;overflow:hidden;box-shadow:0 3px 12px #ddd}
+.thumb{height:120px;display:grid;place-items:center;font-size:55px}
+.game-info{padding:13px}
 .game-info p{font-size:13px;color:#777}
-.play{width:100%;padding:11px;border:0;border-radius:9px;background:#7855e9;color:white;font-weight:bold;cursor:pointer}
-footer{text-align:center;padding:30px;background:#282342;color:white;margin-top:40px}
-#gameArea{display:none;background:white;padding:25px;border-radius:16px;margin:25px 0;text-align:center}
-#target{font-size:55px;border:0;background:#ffe1ef;border-radius:50%;padding:20px;cursor:pointer}
+.play{width:100%;padding:11px;border:0;border-radius:9px;background:#7855e9;color:white;font-weight:bold}
+#gameArea{display:none;background:white;padding:22px;border-radius:16px;margin-top:20px;text-align:center}
+#target{font-size:55px;border:0;background:#ffe1ef;border-radius:50%;padding:20px}
+#target:disabled{opacity:.5}
+#search{width:100%;padding:14px;border:1px solid #ddd;border-radius:12px;margin-top:10px;font-size:15px}
+footer{text-align:center;background:#282342;color:white;padding:25px;margin-top:40px}
+.note{font-size:12px;color:#777}
 </style>
 </head>
 <body>
+
 <header>
-<div class="logo">🎮 PLAYTOPIA</div>
-<nav><a href="#">Home</a><a href="#games">Games</a></nav>
+<div class="logo">🎮 PLAYTOPIA EARN</div>
+<nav>
+<a href="#home">Home</a>
+<a href="#wallet">Wallet</a>
+<a href="#games">Games</a>
+</nav>
 </header>
 
+<main id="home">
+
 <section class="hero">
-<h1>Welcome to Playtopia!</h1>
-<p>Play, explore, and have fun. Your next favorite game awaits!</p>
-<input class="search" id="search" placeholder="🔎 Search for games..." oninput="renderGames()">
+<h1>Play. Collect. Earn. 🪙</h1>
+<p>Welcome to Playtopia! Have fun playing games and collecting coins.</p>
 </section>
 
-<main id="games">
-<h2>Explore Games</h2>
-<div class="categories" id="categories">
-<button class="active" onclick="setCategory('All',this)">All Games</button>
-<button onclick="setCategory('Puzzle',this)">🧩 Puzzle</button>
-<button onclick="setCategory('Arcade',this)">🕹️ Arcade</button>
-<button onclick="setCategory('Brain',this)">🧠 Brain</button>
-<button onclick="setCategory('Adventure',this)">🗺️ Adventure</button>
+<section class="section" id="wallet">
+<h2>💜 My Dashboard</h2>
+<div class="wallet">
+<div class="wallet-card">
+<p>🪙 YOUR COINS</p>
+<h2 id="coins">0</h2>
 </div>
+<div class="wallet-card">
+<p>🎮 TOTAL GAMES PLAYED</p>
+<h2 id="gamesPlayed">0</h2>
+</div>
+</div>
+<p class="note">Demo coins only. They have no cash value and cannot be withdrawn.</p>
+</section>
 
+<section class="section">
+<h2>🎁 Daily Reward</h2>
+<div class="daily">
+<h3>Claim your daily bonus!</h3>
+<p>Visit Playtopia and collect your daily 10 demo coins.</p>
+<button class="reward" id="dailyButton" onclick="claimDaily()">Claim Reward</button>
+<p id="dailyMessage"></p>
+</div>
+</section>
+
+<section class="section" id="games">
+<h2>🕹️ Play Games</h2>
+<input id="search" placeholder="🔎 Search games..." oninput="renderGames()">
 <div class="grid" id="gameList"></div>
+</section>
 
 <section id="gameArea">
 <h2>Catch the Star! ⭐</h2>
-<p>Tap the star as many times as you can in 15 seconds!</p>
+<p>Catch as many stars as you can in 15 seconds!</p>
 <h3>Score: <span id="score">0</span></h3>
 <h3>Time: <span id="time">15</span>s</h3>
-<button id="target" onclick="hitStar()">⭐</button>
-<p><button onclick="startGame()" class="play">Start Game</button></p>
+<button id="target" onclick="hitStar()" disabled>⭐</button>
+<p><button class="play" onclick="startGame()">Start Game</button></p>
 <button onclick="closeGame()">Close Game</button>
+<p class="note">Demo reward: 1 coin per star, maximum 100 coins per round.</p>
 </section>
+
 </main>
 
 <footer>
-<h2>PLAYTOPIA 🎮</h2>
-<p>Free games. Endless fun.</p>
+<h2>PLAYTOPIA EARN 🎮</h2>
+<p>Play games. Have fun. Collect coins.</p>
 <p>© 2026 Playtopia. All rights reserved.</p>
 </footer>
 
 <script>
+let coins=Number(localStorage.getItem("ptCoins"))||0;
+let gamesPlayed=Number(localStorage.getItem("ptGames"))||0;
+let score=0,time=15,playing=false,timer;
+
 const games=[
-{name:"Catch the Star",category:"Arcade",emoji:"⭐",color:"#ffe4a8",description:"Catch as many stars as possible!",play:true},
-{name:"Puzzle World",category:"Puzzle",emoji:"🧩",color:"#d7eaff",description:"Challenge your mind!"},
-{name:"Brain Challenge",category:"Brain",emoji:"🧠",color:"#ead9ff",description:"Test your thinking skills!"},
-{name:"Adventure Land",category:"Adventure",emoji:"🏝️",color:"#d4f5dd",description:"Explore a magical world!"},
-{name:"Speed Racer",category:"Arcade",emoji:"🏎️",color:"#ffdada",description:"Get ready for a race!"},
-{name:"Magic Blocks",category:"Puzzle",emoji:"🟪",color:"#f9dafa",description:"Solve fun block puzzles!"}
+{name:"Catch the Star",emoji:"⭐",color:"#ffe4a8",description:"Catch stars and collect demo coins!",play:true},
+{name:"Puzzle World",emoji:"🧩",color:"#d7eaff",description:"Challenge your mind!"},
+{name:"Brain Challenge",emoji:"🧠",color:"#ead9ff",description:"Test your thinking skills!"},
+{name:"Adventure Land",emoji:"🏝️",color:"#d4f5dd",description:"Explore a magical world!"},
+{name:"Speed Racer",emoji:"🏎️",color:"#ffdada",description:"Get ready for a race!"},
+{name:"Magic Blocks",emoji:"🟪",color:"#f9dafa",description:"Solve fun block puzzles!"}
 ];
-let category="All",score=0,time=15,playing=false,timer;
+
+function save(){
+localStorage.setItem("ptCoins",coins);
+localStorage.setItem("ptGames",gamesPlayed);
+updateDashboard();
+}
+
+function updateDashboard(){
+document.getElementById("coins").textContent=coins;
+document.getElementById("gamesPlayed").textContent=gamesPlayed;
+}
+
+function claimDaily(){
+let today=new Date().toLocaleDateString();
+if(localStorage.getItem("ptDaily")===today){
+document.getElementById("dailyMessage").textContent="You already claimed today's reward!";
+return;
+}
+coins+=10;
+localStorage.setItem("ptDaily",today);
+save();
+document.getElementById("dailyMessage").textContent="You received 10 demo coins! 🎉";
+document.getElementById("dailyButton").disabled=true;
+}
+
 function renderGames(){
-const q=document.getElementById("search").value.toLowerCase();
-const filtered=games.filter(g=>(category==="All"||g.category===category)&&g.name.toLowerCase().includes(q));
+let q=document.getElementById("search").value.toLowerCase();
+let filtered=games.filter(g=>g.name.toLowerCase().includes(q));
 document.getElementById("gameList").innerHTML=filtered.map(g=>`
 <div class="game">
 <div class="thumb" style="background:${g.color}">${g.emoji}</div>
-<div class="game-info"><h3>${g.name}</h3><p>${g.description}</p>
-<button class="play" onclick="${g.play?'openGame()':'alert(\\'This game is coming soon!\\')'}">Play Now</button></div>
+<div class="game-info">
+<h3>${g.name}</h3>
+<p>${g.description}</p>
+<button class="play" onclick="${g.play?'openGame()':'alert(\\'Coming soon!\\')'}">Play Now</button>
+</div>
 </div>`).join("");
 }
-function setCategory(c,btn){
-category=c;
-document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
-btn.classList.add("active");renderGames();
-}
+
 function openGame(){
 document.getElementById("gameArea").style.display="block";
 document.getElementById("gameArea").scrollIntoView({behavior:"smooth"});
 }
+
 function closeGame(){
-clearInterval(timer);playing=false;
+clearInterval(timer);
+playing=false;
+document.getElementById("target").disabled=true;
 document.getElementById("gameArea").style.display="none";
 }
+
 function startGame(){
-clearInterval(timer);score=0;time=15;playing=true;
+clearInterval(timer);
+score=0;
+time=15;
+playing=true;
 document.getElementById("score").textContent=score;
 document.getElementById("time").textContent=time;
+document.getElementById("target").disabled=false;
+gamesPlayed++;
+save();
+
 timer=setInterval(()=>{
-time--;document.getElementById("time").textContent=time;
-if(time<=0){clearInterval(timer);playing=false;alert("Time's up! Your score: "+score);}
+time--;
+document.getElementById("time").textContent=time;
+if(time<=0){
+clearInterval(timer);
+playing=false;
+document.getElementById("target").disabled=true;
+let earned=Math.min(score,100);
+coins+=earned;
+save();
+alert("Game over! You earned "+earned+" demo coins!");
+}
 },1000);
 }
+
 function hitStar(){
 if(!playing)return;
-score++;document.getElementById("score").textContent=score;
+score++;
+document.getElementById("score").textContent=score;
 }
+
+if(localStorage.getItem("ptDaily")===new Date().toLocaleDateString()){
+document.getElementById("dailyButton").disabled=true;
+document.getElementById("dailyMessage").textContent="Daily reward already claimed!";
+}
+
+updateDashboard();
 renderGames();
 </script>
+
 </body>
 </html>
