@@ -223,6 +223,82 @@ document.getElementById("dailyButton").disabled=true;
 document.getElementById("dailyMessage").textContent="Daily reward already claimed!";
 }
 
+// PLAYTOPIA SUPABASE AUTHENTICATION
+const PLAYTOPIA_URL = "https://ovkixjyalcathoxodcrb.supabase.co";
+const PLAYTOPIA_KEY = "sb_publishable_zLKLgJye4uvJycVLSr27KA_C0cOl1lE";
+
+const supabaseClient = window.supabase.createClient(
+  PLAYTOPIA_URL,
+  PLAYTOPIA_KEY
+);
+
+const googleLogin = document.getElementById("googleLogin");
+const logoutButton = document.getElementById("logoutButton");
+const authMessage = document.getElementById("authMessage");
+const userBox = document.getElementById("userBox");
+const userName = document.getElementById("userName");
+
+function updateAuthUI(session) {
+  if (session && session.user) {
+    const user = session.user;
+
+    googleLogin.style.display = "none";
+    userBox.style.display = "block";
+
+    userName.textContent =
+      user.user_metadata?.full_name ||
+      user.user_metadata?.name ||
+      user.email;
+
+    authMessage.textContent = "You are successfully signed in! 🩷";
+  } else {
+    googleLogin.style.display = "inline-block";
+    userBox.style.display = "none";
+    authMessage.textContent = "Sign in to your account to get started.";
+  }
+}
+
+// Google Sign-In
+googleLogin.addEventListener("click", async () => {
+  googleLogin.disabled = true;
+  authMessage.textContent = "Connecting to Google...";
+
+  const { error } = await supabaseClient.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: window.location.origin + window.location.pathname
+    }
+  });
+
+  if (error) {
+    authMessage.textContent = "Login error: " + error.message;
+    googleLogin.disabled = false;
+  }
+});
+
+// Logout
+logoutButton.addEventListener("click", async () => {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    alert("Logout error: " + error.message);
+  }
+});
+
+// Check existing session
+supabaseClient.auth.getSession().then(({ data, error }) => {
+  if (error) {
+    authMessage.textContent = error.message;
+    return;
+  }
+  updateAuthUI(data.session);
+});
+
+// Listen for login/logout changes
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  updateAuthUI(session);
+});
+  
 updateDashboard();
 renderGames();
 </script>
