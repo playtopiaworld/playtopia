@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Playtopia - Play Free Games Online</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f7f5ff;color:#282342}
+header{background:#fff;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 12px #ddd;position:sticky;top:0;z-index:5}
+.logo{font-size:25px;font-weight:900;color:#7855e9}
+nav a{margin-left:16px;text-decoration:none;color:#554d69;font-weight:bold}
+.hero{text-align:center;padding:65px 20px;background:linear-gradient(120deg,#dcd0ff,#ffe1ef)}
+.hero h1{font-size:clamp(32px,6vw,52px);margin:0 0 12px}
+.hero p{color:#554d69}
+.search{max-width:500px;width:90%;padding:15px;border:0;border-radius:30px;margin-top:20px;font-size:16px;box-shadow:0 3px 12px #bbb}
+main{max-width:1100px;margin:auto;padding:30px 18px}
+.categories{display:flex;gap:10px;overflow-x:auto;padding:12px 0}
+.categories button{border:0;background:white;padding:12px 18px;border-radius:25px;white-space:nowrap;cursor:pointer}
+.categories button.active{background:#7855e9;color:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px}
+.game{background:white;border-radius:17px;overflow:hidden;box-shadow:0 3px 12px #ddd;transition:.2s}
+.game:hover{transform:translateY(-4px)}
+.thumb{height:140px;display:grid;place-items:center;font-size:65px}
+.game-info{padding:15px}
+.game-info h3{margin:0 0 7px}
+.game-info p{font-size:13px;color:#777}
+.play{width:100%;padding:11px;border:0;border-radius:9px;background:#7855e9;color:white;font-weight:bold;cursor:pointer}
+footer{text-align:center;padding:30px;background:#282342;color:white;margin-top:40px}
+#gameArea{display:none;background:white;padding:25px;border-radius:16px;margin:25px 0;text-align:center}
+#target{font-size:55px;border:0;background:#ffe1ef;border-radius:50%;padding:20px;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">🎮 PLAYTOPIA</div>
+<nav><a href="#">Home</a><a href="#games">Games</a></nav>
+</header>
+
+<section class="hero">
+<h1>Welcome to Playtopia!</h1>
+<p>Play, explore, and have fun. Your next favorite game awaits!</p>
+<input class="search" id="search" placeholder="🔎 Search for games..." oninput="renderGames()">
+</section>
+
+<main id="games">
+<h2>Explore Games</h2>
+<div class="categories" id="categories">
+<button class="active" onclick="setCategory('All',this)">All Games</button>
+<button onclick="setCategory('Puzzle',this)">🧩 Puzzle</button>
+<button onclick="setCategory('Arcade',this)">🕹️ Arcade</button>
+<button onclick="setCategory('Brain',this)">🧠 Brain</button>
+<button onclick="setCategory('Adventure',this)">🗺️ Adventure</button>
+</div>
+
+<div class="grid" id="gameList"></div>
+
+<section id="gameArea">
+<h2>Catch the Star! ⭐</h2>
+<p>Tap the star as many times as you can in 15 seconds!</p>
+<h3>Score: <span id="score">0</span></h3>
+<h3>Time: <span id="time">15</span>s</h3>
+<button id="target" onclick="hitStar()">⭐</button>
+<p><button onclick="startGame()" class="play">Start Game</button></p>
+<button onclick="closeGame()">Close Game</button>
+</section>
+</main>
+
+<footer>
+<h2>PLAYTOPIA 🎮</h2>
+<p>Free games. Endless fun.</p>
+<p>© 2026 Playtopia. All rights reserved.</p>
+</footer>
+
+<script>
+const games=[
+{name:"Catch the Star",category:"Arcade",emoji:"⭐",color:"#ffe4a8",description:"Catch as many stars as possible!",play:true},
+{name:"Puzzle World",category:"Puzzle",emoji:"🧩",color:"#d7eaff",description:"Challenge your mind!"},
+{name:"Brain Challenge",category:"Brain",emoji:"🧠",color:"#ead9ff",description:"Test your thinking skills!"},
+{name:"Adventure Land",category:"Adventure",emoji:"🏝️",color:"#d4f5dd",description:"Explore a magical world!"},
+{name:"Speed Racer",category:"Arcade",emoji:"🏎️",color:"#ffdada",description:"Get ready for a race!"},
+{name:"Magic Blocks",category:"Puzzle",emoji:"🟪",color:"#f9dafa",description:"Solve fun block puzzles!"}
+];
+let category="All",score=0,time=15,playing=false,timer;
+function renderGames(){
+const q=document.getElementById("search").value.toLowerCase();
+const filtered=games.filter(g=>(category==="All"||g.category===category)&&g.name.toLowerCase().includes(q));
+document.getElementById("gameList").innerHTML=filtered.map(g=>`
+<div class="game">
+<div class="thumb" style="background:${g.color}">${g.emoji}</div>
+<div class="game-info"><h3>${g.name}</h3><p>${g.description}</p>
+<button class="play" onclick="${g.play?'openGame()':'alert(\\'This game is coming soon!\\')'}">Play Now</button></div>
+</div>`).join("");
+}
+function setCategory(c,btn){
+category=c;
+document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");renderGames();
+}
+function openGame(){
+document.getElementById("gameArea").style.display="block";
+document.getElementById("gameArea").scrollIntoView({behavior:"smooth"});
+}
+function closeGame(){
+clearInterval(timer);playing=false;
+document.getElementById("gameArea").style.display="none";
+}
+function startGame(){
+clearInterval(timer);score=0;time=15;playing=true;
+document.getElementById("score").textContent=score;
+document.getElementById("time").textContent=time;
+timer=setInterval(()=>{
+time--;document.getElementById("time").textContent=time;
+if(time<=0){clearInterval(timer);playing=false;alert("Time's up! Your score: "+score);}
+},1000);
+}
+function hitStar(){
+if(!playing)return;
+score++;document.getElementById("score").textContent=score;
+}
+renderGames();
+</script>
+</body>
+</html>
