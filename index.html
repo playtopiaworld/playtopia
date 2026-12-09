@@ -272,6 +272,7 @@ document.getElementById("dailyButton").disabled = true;
 document.getElementById("dailyMessage").textContent = "Daily reward already claimed!";
 }
 
+
 // SUPABASE GOOGLE AUTHENTICATION
 
 const PLAYTOPIA_URL = "https://ovkixjyalcathoxodcrb.supabase.co";
@@ -283,83 +284,153 @@ const authMessage = document.getElementById("authMessage");
 const userBox = document.getElementById("userBox");
 const userName = document.getElementById("userName");
 
-let supabaseClient = null;
+const profileBox = document.getElementById("profileBox");
+const profileAvatar = document.getElementById("profileAvatar");
+const profileUsername = document.getElementById("profileUsername");
+const profileEmail = document.getElementById("profileEmail");
 
-function updateAuthUI(session){
-if(session && session.user){
-const user = session.user;
-
-googleLogin.style.display = "none";
-userBox.style.display = "block";
-
-userName.textContent =
-user.user_metadata?.full_name ||
-user.user_metadata?.name ||
-user.email ||
-"Player";
-
-authMessage.textContent = "You are successfully signed in! 🩷";
-}else{
-googleLogin.style.display = "inline-block";
-googleLogin.disabled = false;
-userBox.style.display = "none";
-authMessage.textContent = "Sign in to your account to get started.";
-}
-}
-
-if(window.supabase && window.supabase.createClient){
-
-supabaseClient = window.supabase.createClient(
-PLAYTOPIA_URL,
-PLAYTOPIA_KEY
+const supabaseClient = window.supabase.createClient(
+  PLAYTOPIA_URL,
+  PLAYTOPIA_KEY
 );
 
-googleLogin.addEventListener("click",async()=>{
-googleLogin.disabled = true;
-authMessage.textContent = "Connecting to Google...";
+async function loadPlayerProfile(user) {
+  profileBox.style.display = "block";
+  profileEmail.textContent = user.email || "";
 
-try{
-const {error} = await supabaseClient.auth.signInWithOAuth({
-provider:"google",
-options:{
-redirectTo:window.location.origin + window.location.pathname
+  const { data, error } = await supabaseClient
+    .from("profiles")
+    .select("username, avatar_url")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (error) {
+    profileUsername.textContent = "Unable to load profile";
+    console.error("Profile error:", error.message);
+    return;
+  }
+
+  let profile = data;
+
+  if (!profile) {
+    const newProfile = {
+      id: user.id,
+      username:
+        user.user_metadata?.full_name ||
+        user.user_metadata?.name ||
+        user.email?.split("@")[0] ||
+        "Player",
+      avatar_url:
+        user.user_metadata?.avatar_url ||
+        user.user_metadata?.picture ||
+        null
+    };
+
+    const { data: created, error: insertError } =
+      await supabaseClient
+        .from("profiles")
+        .insert(newProfile)
+        .select()
+        .single();
+
+    if (insertError) {
+      profileUsername.textContent = "Unable to create profile";
+      console.error("Profile creation error:", insertError.message);
+      return;
+    }
+
+    profile = created;
+  }
+
+  profileUsername.textContent = profile.username || "Player";
+
+  if (profile.avatar_url) {
+    profileAvatar.src = profile.avatar_url;
+    profileAvatar.style.display = "inline-block";
+  } else {
+    profileAvatar.style.display = "none";
+  }
 }
+
+function updateAuthUI(session) {
+  if (session && session.user) {
+    const user = session.user;
+
+    googleLogin.style.display = "none";
+    userBox.style.display = "block";
+    profileBox.style.display = "block";
+
+    userName.textContent =
+      user.user_metadata?.full_name ||
+      user.user_metadata?.name ||
+      user.email ||
+      "Player";
+
+    authMessage.textContent = "You are successfully signed in! 🩷";
+
+    loadPlayerProfile(user);
+
+  } else {
+    googleLogin.style.display = "inline-block";
+    googleLogin.disabled = false;
+    userBox.style.display = "none";
+    profileBox.style.display = "none";
+
+    authMessage.textContent = "Sign in to your account to get started.";
+  }
+}
+
+// GOOGLE SIGN-IN
+
+googleLogin.addEventListener("click", async () => {
+  googleLogin.disabled = true;
+  authMessage.textContent = "Connecting to Google...";
+
+  try {
+    const { error } = await supabaseClient.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: window.location.origin + window.location.pathname
+      }
+    });
+
+    if (error) {
+      authMessage.textContent = "Login error: " + error.message;
+      googleLogin.disabled = false;
+    }
+  } catch (error) {
+    authMessage.textContent = "Login error: " + error.message;
+    googleLogin.disabled = false;
+  }
 });
 
-if(error){
-authMessage.textContent = "Login error: " + error.message;
-googleLogin.disabled = false;
-}
-}catch(error){
-authMessage.textContent = "Login error: " + error.message;
-googleLogin.disabled = false;
-}
+// LOGOUT
+
+logoutButton.addEventListener("click", async () => {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    alert("Logout error: " + error.message);
+  }
 });
 
-logoutButton.addEventListener("click",async()=>{
-const {error} = await supabaseClient.auth.signOut();
+// CHECK EXISTING SESSION
 
-if(error){
-alert("Logout error: " + error.message);
-}
+supabaseClient.auth.getSession().then(({ data, error }) => {
+  if (error) {
+    authMessage.textContent = "Session error: " + error.message;
+    return;
+  }
+
+  updateAuthUI(data.session);
 });
 
-supabaseClient.auth.getSession().then(({data,error})=>{
-if(error){
-authMessage.textContent = "Session error: " + error.message;
-return;
-}
-updateAuthUI(data.session);
-});
+// LISTEN FOR LOGIN/LOGOUT CHANGES
 
-supabaseClient.auth.onAuthStateChange((event,session)=>{
-updateAuthUI(session);
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  updateAuthUI(session);
 });
-
-}else{
-authMessage.textContent = "Unable to load login service. Please refresh the page.";
-googleLogin.disabled = true;
-}
+  
 
 updateDashboard();
 renderGames();
