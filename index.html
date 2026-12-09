@@ -435,9 +435,16 @@ async function loadPlayerProfile(user) {
   }
 
   if (!transactions || transactions.length === 0) {
-    transactionHistory.textContent = "No transactions yet.";
-    return;
-  }
+  totalEarned.textContent = "0 🪙";
+  transactionHistory.textContent = "No transactions yet.";
+  return;
+}
+
+const earnedCoins = transactions
+  .filter(transaction => Number(transaction.amount) > 0)
+  .reduce((total, transaction) => total + Number(transaction.amount), 0);
+
+totalEarned.textContent = earnedCoins.toLocaleString() + " 🪙";
 
   transactionHistory.innerHTML = transactions.map(transaction => {
     const date = new Date(transaction.created_at).toLocaleString();
