@@ -162,21 +162,37 @@ document.getElementById("coins").textContent = coins;
 document.getElementById("gamesPlayed").textContent = gamesPlayed;
 }
 
-function claimDaily(){
-let today = new Date().toLocaleDateString();
 
-if(localStorage.getItem("ptDaily") === today){
-document.getElementById("dailyMessage").textContent = "You already claimed today's reward!";
-return;
+async function claimDaily() {
+  const dailyButton = document.getElementById("dailyButton");
+  const dailyMessage = document.getElementById("dailyMessage");
+
+  dailyButton.disabled = true;
+  dailyMessage.textContent = "Claiming your reward...";
+
+  const { data, error } = await supabaseClient.rpc("claim_daily_reward");
+
+  if (error) {
+    console.error("Daily reward error:", error.message);
+
+    if (error.message.includes("already claimed")) {
+      dailyMessage.textContent = "You already claimed today's reward!";
+      dailyButton.disabled = true;
+    } else {
+      dailyMessage.textContent = "Unable to claim reward. Please sign in and try again.";
+      dailyButton.disabled = false;
+    }
+
+    return;
+  }
+
+  coins = Number(data);
+  updateDashboard();
+
+  dailyMessage.textContent = "You received 10 demo coins! 🎉";
+  dailyButton.disabled = true;
 }
-
-coins += 10;
-localStorage.setItem("ptDaily",today);
-save();
-
-document.getElementById("dailyMessage").textContent = "You received 10 demo coins! 🎉";
-document.getElementById("dailyButton").disabled = true;
-}
+  
 
 function renderGames(){
 let q = document.getElementById("search").value.toLowerCase();
