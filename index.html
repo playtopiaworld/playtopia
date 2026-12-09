@@ -292,52 +292,21 @@ const supabaseClient = window.supabase.createClient(
   PLAYTOPIA_KEY
 );
 
+
 async function loadPlayerProfile(user) {
   profileBox.style.display = "block";
   profileEmail.textContent = user.email || "";
 
-  const { data, error } = await supabaseClient
+  const { data: profile, error } = await supabaseClient
     .from("profiles")
-    .select("username, avatar_url")
+    .select("username, avatar_url, coins, games_played")
     .eq("id", user.id)
     .maybeSingle();
 
-  if (error) {
+  if (error || !profile) {
     profileUsername.textContent = "Unable to load profile";
-    console.error("Profile error:", error.message);
+    console.error("Profile error:", error?.message || "Profile not found");
     return;
-  }
-
-  let profile = data;
-
-  if (!profile) {
-    const newProfile = {
-      id: user.id,
-      username:
-        user.user_metadata?.full_name ||
-        user.user_metadata?.name ||
-        user.email?.split("@")[0] ||
-        "Player",
-      avatar_url:
-        user.user_metadata?.avatar_url ||
-        user.user_metadata?.picture ||
-        null
-    };
-
-    const { data: created, error: insertError } =
-      await supabaseClient
-        .from("profiles")
-        .insert(newProfile)
-        .select()
-        .single();
-
-    if (insertError) {
-      profileUsername.textContent = "Unable to create profile";
-      console.error("Profile creation error:", insertError.message);
-      return;
-    }
-
-    profile = created;
   }
 
   profileUsername.textContent = profile.username || "Player";
@@ -348,7 +317,13 @@ async function loadPlayerProfile(user) {
   } else {
     profileAvatar.style.display = "none";
   }
+
+  coins = Number(profile.coins) || 0;
+  gamesPlayed = Number(profile.games_played) || 0;
+
+  updateDashboard();
 }
+  
 
 function updateAuthUI(session) {
   if (session && session.user) {
