@@ -446,24 +446,35 @@ const earnedCoins = transactions
 
 totalEarned.textContent = earnedCoins.toLocaleString() + " 🪙";
 
-  transactionHistory.innerHTML = transactions.map(transaction => {
-    const date = new Date(transaction.created_at).toLocaleString();
+  
+transactionHistory.innerHTML = transactions.map(transaction => {
+  const date = new Date(transaction.created_at).toLocaleString();
+  const amount = Number(transaction.amount);
+  const sign = amount > 0 ? "+" : "";
 
-    const amount = Number(transaction.amount);
-    const sign = amount > 0 ? "+" : "";
+  const icon = transaction.reason === "Game Reward"
+    ? "🎮"
+    : transaction.reason === "Daily Reward"
+    ? "🎁"
+    : "🪙";
 
-    return `
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;border-bottom:1px solid #eee;gap:10px">
+  return `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 10px;border-bottom:1px solid #f0e8f7;gap:10px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:25px">${icon}</span>
         <div>
           <strong>${transaction.reason}</strong>
           <br>
-          <small>${date}</small>
+          <small style="color:#999">${date}</small>
         </div>
-        <strong>${sign}${amount} 🪙</strong>
       </div>
-    `;
-  }).join("");
-}
+      <strong style="color:${amount >= 0 ? '#31a66a' : '#e05b78'};white-space:nowrap">
+        ${sign}${amount.toLocaleString()} 🪙
+      </strong>
+    </div>
+  `;
+}).join("");
+  
   
   
 
