@@ -252,6 +252,7 @@ async function claimDaily() {
   coins = Number(data);
   updateDashboard();
   loadLeaderboard();
+  await updatePlayerRankBadge();
 
   dailyMessage.textContent = "You received 10 demo coins! 🎉";
   dailyButton.disabled = true;
@@ -353,6 +354,7 @@ async function startGame() {
 
       updateDashboard();
       loadLeaderboard();
+      await updatePlayerRankBadge();
 
       alert("Game over! You earned 10 demo coins! 🎉");
     }
@@ -430,22 +432,7 @@ async function loadPlayerProfile(user) {
   }
 
   profileUsername.textContent = profile.username || "Player";
-  const { data: isTopTen, error: rankError } =
-  await supabaseClient.rpc("is_player_in_top_ten");
-
-if (rankError) {
-  console.error("Rank badge error:", rankError.message);
-  playerRankBadge.style.display = "none";
-} else {
-  playerRankBadge.style.display = isTopTen ? "inline-block" : "none";
-}
-
-  if (profile.avatar_url) {
-    profileAvatar.src = profile.avatar_url;
-    profileAvatar.style.display = "inline-block";
-  } else {
-    profileAvatar.style.display = "none";
-  }
+  await updatePlayerRankBadge();
 
   coins = Number(profile.coins) || 0;
   gamesPlayed = Number(profile.games_played) || 0;
@@ -509,6 +496,20 @@ transactionHistory.innerHTML = transactions.map(transaction => {
     </div>
   `;
 }).join("");
+}
+   
+async function updatePlayerRankBadge() {
+  const { data: isTopTen, error } =
+    await supabaseClient.rpc("is_player_in_top_ten");
+
+  if (error) {
+    console.error("Rank badge error:", error.message);
+    playerRankBadge.style.display = "none";
+    return;
+  }
+
+  playerRankBadge.style.display =
+    isTopTen ? "inline-block" : "none";
 }
   
 async function loadLeaderboard() {
