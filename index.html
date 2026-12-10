@@ -246,6 +246,7 @@ async function claimDaily() {
 
   coins = Number(data);
   updateDashboard();
+  loadLeaderboard();
 
   dailyMessage.textContent = "You received 10 demo coins! 🎉";
   dailyButton.disabled = true;
@@ -346,6 +347,7 @@ async function startGame() {
       gamesPlayed = Number(data[0].games_played);
 
       updateDashboard();
+      loadLeaderboard();
 
       alert("Game over! You earned 10 demo coins! 🎉");
     }
