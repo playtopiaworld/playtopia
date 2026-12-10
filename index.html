@@ -492,6 +492,79 @@ transactionHistory.innerHTML = transactions.map(transaction => {
     </div>
   `;
 }).join("");
+}
+  
+async function loadLeaderboard() {
+  leaderboardBox.style.display = "block";
+  leaderboardList.textContent = "Loading leaderboard...";
+
+  const { data, error } = await supabaseClient.rpc(
+    "get_player_leaderboard"
+  );
+
+  if (error) {
+    console.error("Leaderboard error:", error.message);
+    leaderboardList.textContent = "Unable to load leaderboard.";
+    return;
+  }
+
+  leaderboardList.replaceChildren();
+
+  if (!data || data.length === 0) {
+    leaderboardList.textContent = "No players yet. Be the first!";
+    return;
+  }
+
+  data.forEach(player => {
+    const row = document.createElement("div");
+    row.style.cssText =
+      "display:flex;align-items:center;gap:12px;padding:13px 8px;border-bottom:1px solid #eee";
+
+    const rank = document.createElement("strong");
+    rank.textContent =
+      player.player_rank === 1 ? "🥇" :
+      player.player_rank === 2 ? "🥈" :
+      player.player_rank === 3 ? "🥉" :
+      "#" + player.player_rank;
+
+    rank.style.minWidth = "32px";
+
+    const avatar = document.createElement("img");
+    avatar.alt = "";
+    avatar.style.cssText =
+      "width:42px;height:42px;border-radius:50%;object-fit:cover;background:#eee";
+
+    if (player.avatar_url) {
+      avatar.src = player.avatar_url;
+    } else {
+      avatar.style.display = "none";
+    }
+
+    const info = document.createElement("div");
+    info.style.flex = "1";
+
+    const username = document.createElement("strong");
+    username.textContent = player.username || "Player";
+
+    const stats = document.createElement("small");
+    stats.textContent =
+      Number(player.games_played).toLocaleString() + " games played";
+    stats.style.cssText = "display:block;color:#999";
+
+    info.append(username, stats);
+
+    const coinsDisplay = document.createElement("strong");
+    coinsDisplay.textContent =
+      Number(player.coins).toLocaleString() + " 🪙";
+    coinsDisplay.style.color = "#8c55c9";
+
+    row.append(rank, avatar, info, coinsDisplay);
+    leaderboardList.appendChild(row);
+  });
+}
+  
+
+  
   
   
   
@@ -513,8 +586,10 @@ function updateAuthUI(session) {
     authMessage.textContent = "You are successfully signed in! 🩷";
 
     loadPlayerProfile(user);
+    loadLeaderboard();
 
   } else {
+    leaderboardBox.style.display = "none";
     googleLogin.style.display = "inline-block";
     googleLogin.disabled = false;
     userBox.style.display = "none";
