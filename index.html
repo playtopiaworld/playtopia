@@ -430,6 +430,15 @@ async function loadPlayerProfile(user) {
   }
 
   profileUsername.textContent = profile.username || "Player";
+  const { data: isTopTen, error: rankError } =
+  await supabaseClient.rpc("is_player_in_top_ten");
+
+if (rankError) {
+  console.error("Rank badge error:", rankError.message);
+  playerRankBadge.style.display = "none";
+} else {
+  playerRankBadge.style.display = isTopTen ? "inline-block" : "none";
+}
 
   if (profile.avatar_url) {
     profileAvatar.src = profile.avatar_url;
