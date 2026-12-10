@@ -263,6 +263,7 @@ async function claimDaily() {
   updateDashboard();
   loadLeaderboard();
   await updatePlayerRankBadge();
+  await loadAchievements();
 
   dailyMessage.textContent = "You received 10 demo coins! 🎉";
   dailyButton.disabled = true;
@@ -367,6 +368,7 @@ async function startGame() {
       await updatePlayerRankBadge();
 
       alert("Game over! You earned 10 demo coins! 🎉");
+      await loadAchievements();
     }
   }, 1000);
 }
@@ -592,8 +594,108 @@ async function loadLeaderboard() {
     leaderboardList.appendChild(row);
   });
 }
-  
 
+
+async function loadAchievements() {
+  achievementsBox.style.display = "block";
+  achievementsList.textContent = "Loading achievements...";
+
+  const { error: checkError } = await supabaseClient.rpc(
+    "check_player_achievements"
+  );
+
+  if (checkError) {
+    console.error("Achievement checker error:", checkError.message);
+    achievementsList.textContent = "Unable to check achievements.";
+    return;
+  }
+
+  const { data: unlocked, error } = await supabaseClient
+    .from("player_achievements")
+    .select("achievement_key, unlocked_at");
+
+  if (error) {
+    console.error("Achievement loading error:", error.message);
+    achievementsList.textContent = "Unable to load achievements.";
+    return;
+  }
+
+  const allAchievements = [
+    {
+      key: "first_game",
+      icon: "🌱",
+      name: "First Game",
+      description: "Complete your first game."
+    },
+    {
+      key: "ten_games",
+      icon: "🎯",
+      name: "Dedicated Player",
+      description: "Complete 10 games."
+    },
+    {
+      key: "coin_collector",
+      icon: "💰",
+      name: "Coin Collector",
+      description: "Earn 1,000 coins."
+    },
+    {
+      key: "seven_day_streak",
+      icon: "🔥",
+      name: "Seven-Day Streak",
+      description: "Claim daily rewards for 7 consecutive days."
+    },
+    {
+      key: "elite_player",
+      icon: "👑",
+      name: "Elite Player",
+      description: "Reach the Worldwide Top 10."
+    }
+  ];
+
+  achievementsList.replaceChildren();
+
+  allAchievements.forEach(achievement => {
+    const isUnlocked = (unlocked || []).some(
+      item => item.achievement_key === achievement.key
+    );
+
+    const card = document.createElement("div");
+
+    card.style.cssText =
+      "display:flex;align-items:center;gap:14px;padding:15px;margin:10px 0;border-radius:16px;background:" +
+      (isUnlocked ? "#f1e8ff" : "#f5f5f5") +
+      ";border:1px solid " +
+      (isUnlocked ? "#d8b8ff" : "#e5e5e5");
+
+    const icon = document.createElement("div");
+    icon.textContent = achievement.icon;
+    icon.style.cssText = "font-size:30px";
+
+    const info = document.createElement("div");
+    info.style.flex = "1";
+
+    const name = document.createElement("strong");
+    name.textContent = achievement.name;
+    name.style.display = "block";
+
+    const description = document.createElement("small");
+    description.textContent = achievement.description;
+    description.style.cssText = "display:block;color:#888;margin-top:4px";
+
+    info.append(name, description);
+
+    const status = document.createElement("strong");
+    status.textContent = isUnlocked ? "UNLOCKED" : "LOCKED";
+    status.style.cssText =
+      "font-size:10px;color:" +
+      (isUnlocked ? "#7542b5" : "#999");
+
+    card.append(icon, info, status);
+    achievementsList.appendChild(card);
+  });
+}
+  
   
   
   
@@ -617,9 +719,11 @@ function updateAuthUI(session) {
 
     loadPlayerProfile(user);
     loadLeaderboard();
+    loadAchievements();
 
   } else {
     leaderboardBox.style.display = "none";
+    achievementsBox.style.display = "none";
     googleLogin.style.display = "inline-block";
     googleLogin.disabled = false;
     userBox.style.display = "none";
