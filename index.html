@@ -8,38 +8,378 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f7f5ff;color:#282342}
-header{background:white;padding:16px 5%;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 12px #ddd;position:sticky;top:0;z-index:5}
-.logo{font-size:22px;font-weight:900;color:#7855e9}
-nav a{margin-left:12px;text-decoration:none;color:#554d69;font-weight:bold;font-size:13px}
-main{max-width:1050px;margin:auto;padding:22px 16px}
-.hero{background:linear-gradient(120deg,#dcd0ff,#ffe1ef);padding:30px 20px;border-radius:20px;text-align:center}
-.hero h1{font-size:32px;margin:5px}
-.hero p{color:#554d69}
-.wallet{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:20px 0}
-.wallet-card{background:white;padding:20px;border-radius:16px;box-shadow:0 3px 12px #ddd}
-.wallet-card p{margin:0;color:#777;font-size:13px}
-.wallet-card h2{margin:10px 0 0;color:#7855e9}
-.section{margin-top:28px}
-.section h2{font-size:21px}
-.daily{background:#fff1c9;padding:18px;border-radius:15px}
-button{cursor:pointer}
-.reward{border:0;background:#7855e9;color:white;padding:12px 18px;border-radius:10px;font-weight:bold}
-.reward:disabled{background:#aaa;cursor:not-allowed}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:15px}
-.game{background:white;border-radius:16px;overflow:hidden;box-shadow:0 3px 12px #ddd}
-.thumb{height:120px;display:grid;place-items:center;font-size:55px}
-.game-info{padding:13px}
-.game-info p{font-size:13px;color:#777}
-.play{width:100%;padding:11px;border:0;border-radius:9px;background:#7855e9;color:white;font-weight:bold}
-#gameArea{display:none;background:white;padding:22px;border-radius:16px;margin-top:20px;text-align:center}
-#target{font-size:55px;border:0;background:#ffe1ef;border-radius:50%;padding:20px}
-#target:disabled{opacity:.5}
-#search{width:100%;padding:14px;border:1px solid #ddd;border-radius:12px;margin-top:10px;font-size:15px}
-#authBox{background:white;padding:22px;border-radius:18px;margin:20px auto;max-width:600px;text-align:center;box-shadow:0 3px 12px #ddd}
-footer{text-align:center;background:#282342;color:white;padding:25px;margin-top:40px}
-.note{font-size:12px;color:#777}
+
+:root {
+  --bg: #100d1c;
+  --surface: #1b1729;
+  --surface-light: #252039;
+  --purple: #9270ff;
+  --lavender: #c5b5ff;
+  --white: #f8f6ff;
+  --muted: #aaa3bd;
+  --border: #332c48;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--white);
+}
+
+header {
+  background: #171326;
+  padding: 16px 5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+.logo {
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--lavender);
+  letter-spacing: -1px;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+nav a {
+  text-decoration: none;
+  color: var(--muted);
+  font-weight: bold;
+  font-size: 13px;
+  transition: color .2s;
+}
+
+nav a:hover {
+  color: var(--lavender);
+}
+
+main {
+  max-width: 1150px;
+  margin: auto;
+  padding: 28px 18px;
+}
+
+.hero {
+  background: linear-gradient(125deg, #30234f, #211a38 65%, #35234e);
+  padding: 48px 24px;
+  border: 1px solid #49366c;
+  border-radius: 22px;
+  text-align: center;
+  box-shadow: 0 12px 35px #00000035;
+}
+
+.hero h1 {
+  font-size: clamp(28px, 5vw, 43px);
+  margin: 5px 0 12px;
+  color: var(--white);
+}
+
+.hero p {
+  color: #c9c0dd;
+  line-height: 1.6;
+}
+
+.wallet {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin: 22px 0;
+}
+
+.wallet-card {
+  background: var(--surface);
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+}
+
+.wallet-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.wallet-card h2 {
+  margin: 12px 0 0;
+  color: var(--lavender);
+  font-size: 27px;
+}
+
+.section {
+  margin-top: 34px;
+}
+
+.section h2 {
+  font-size: 22px;
+  color: var(--white);
+}
+
+.daily {
+  background: #29213c;
+  border: 1px solid #55416f;
+  padding: 22px;
+  border-radius: 17px;
+}
+
+button {
+  cursor: pointer;
+  font-family: inherit;
+  transition: .2s ease;
+}
+
+button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.12);
+}
+
+.reward {
+  border: 0;
+  background: var(--purple);
+  color: white;
+  padding: 13px 20px;
+  border-radius: 10px;
+  font-weight: bold;
+}
+
+.reward:disabled {
+  background: #514b60;
+  color: #aaa3bd;
+  cursor: not-allowed;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 17px;
+}
+
+.game {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  overflow: hidden;
+  transition: transform .2s, border-color .2s;
+}
+
+.game:hover {
+  transform: translateY(-5px);
+  border-color: var(--purple);
+}
+
+.thumb {
+  height: 140px;
+  display: grid;
+  place-items: center;
+  font-size: 58px;
+  background: var(--surface-light);
+}
+
+.game-info {
+  padding: 16px;
+}
+
+.game-info h3 {
+  color: var(--white);
+  margin-top: 0;
+}
+
+.game-info p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.play {
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--purple);
+  color: white;
+  font-weight: bold;
+}
+
+#gameArea {
+  display: none;
+  background: var(--surface);
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  margin-top: 22px;
+  text-align: center;
+}
+
+#target {
+  font-size: 55px;
+  border: 0;
+  background: #3a2b55;
+  border-radius: 50%;
+  padding: 20px;
+}
+
+#target:disabled {
+  opacity: .5;
+}
+
+#search {
+  width: 100%;
+  padding: 15px;
+  background: var(--surface);
+  color: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-top: 12px;
+  font-size: 15px;
+  outline: none;
+}
+
+#search:focus {
+  border-color: var(--purple);
+}
+
+#search::placeholder {
+  color: var(--muted);
+}
+
+#authBox,
+#profileBox,
+#walletBox,
+#leaderboardBox,
+#achievementsBox,
+#statsBox,
+#levelBox {
+  background: var(--surface);
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  margin: 20px auto;
+  box-shadow: 0 5px 20px #00000020;
+}
+
+#authBox {
+  max-width: 600px;
+  text-align: center;
+}
+
+#authBox button,
+#profileBox button,
+#userBox button {
+  background: var(--purple);
+  color: white;
+  border: 0;
+  border-radius: 10px;
+  padding: 11px 16px;
+  font-weight: bold;
+}
+
+#profileAvatar {
+  border-radius: 50%;
+  border: 2px solid var(--purple);
+}
+
+#transactionHistory,
+#leaderboardList,
+#achievementsList {
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+#levelProgress,
+#statProgress {
+  background: var(--purple);
+  border-radius: 20px;
+  transition: width .3s ease;
+}
+
+#levelUpPopup {
+  background: #100d1cdd;
+  backdrop-filter: blur(8px);
+}
+
+.note {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+footer {
+  text-align: center;
+  background: #171326;
+  color: var(--muted);
+  padding: 30px 18px;
+  margin-top: 50px;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 600px) {
+  header {
+    padding: 14px 16px;
+  }
+
+  nav {
+    gap: 10px;
+  }
+
+  nav a {
+    font-size: 12px;
+  }
+
+  main {
+    padding: 20px 14px;
+  }
+
+  .hero {
+    padding: 35px 18px;
+  }
+
+  .wallet {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .wallet-card {
+    padding: 16px;
+  }
+
+  .wallet-card h2 {
+    font-size: 22px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+
+  .thumb {
+    height: 110px;
+    font-size: 46px;
+  }
+
+  .game-info {
+    padding: 12px;
+  }
+  }
+    
 </style>
 </head>
 
