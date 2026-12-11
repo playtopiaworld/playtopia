@@ -898,11 +898,23 @@ async function loadPlayerLevel() {
   }
 
   const result = levelData[0];
-  badge5.style.opacity = result.player_level >= 5 ? "1" : "0.4";
-badge10.style.opacity = result.player_level >= 10 ? "1" : "0.4";
-badge25.style.opacity = result.player_level >= 25 ? "1" : "0.4";
-badge50.style.opacity = result.player_level >= 50 ? "1" : "0.4";
+ function styleBadge(badge, unlocked, title, emoji) {
+  badge.style.opacity = unlocked ? "1" : "0.45";
+  badge.style.background = unlocked ? "#ffe49a" : "#ffffff33";
+  badge.style.color = unlocked ? "#7141a5" : "white";
+  badge.style.border = unlocked ? "2px solid #fff2bd" : "2px solid transparent";
+  badge.style.boxShadow = unlocked ? "0 4px 12px #3d205555" : "none";
+  badge.style.fontWeight = "bold";
 
+  badge.innerHTML = emoji + " " + title +
+    "<br><small>" + (unlocked ? "✓ UNLOCKED" : "🔒 LOCKED") + "</small>";
+}
+
+styleBadge(badge5, result.player_level >= 5, "Beginner", "🌱");
+styleBadge(badge10, result.player_level >= 10, "Regular", "⭐");
+styleBadge(badge25, result.player_level >= 25, "Expert", "💎");
+styleBadge(badge50, result.player_level >= 50, "Legend", "👑");
+  
   playerLevel.textContent = "LEVEL " + result.player_level;
   playerRank.textContent = result.player_rank.toUpperCase();
 
