@@ -204,6 +204,25 @@ Continue with Google
   </div>
 
   <small id="levelNext">100 XP until Level 2</small>
+  <div id="levelBadges" style="display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:20px">
+
+  <div id="badge5" style="background:#ffffff33;padding:12px;border-radius:14px;opacity:0.4">
+    🌱 Beginner
+  </div>
+
+  <div id="badge10" style="background:#ffffff33;padding:12px;border-radius:14px;opacity:0.4">
+    ⭐ Regular
+  </div>
+
+  <div id="badge25" style="background:#ffffff33;padding:12px;border-radius:14px;opacity:0.4">
+    💎 Expert
+  </div>
+
+  <div id="badge50" style="background:#ffffff33;padding:12px;border-radius:14px;opacity:0.4">
+    👑 Legend
+  </div>
+
+  </div>
 
 </section>
   
@@ -480,7 +499,7 @@ const leaderboardBox = document.getElementById("leaderboardBox");
 const leaderboardList = document.getElementById("leaderboardList");
 const achievementsBox = document.getElementById("achievementsBox");
 const achievementsList = document.getElementById("achievementsList");
-  const statsBox = document.getElementById("statsBox");
+const statsBox = document.getElementById("statsBox");
 const statCoins = document.getElementById("statCoins");
 const statGames = document.getElementById("statGames");
 const statRewards = document.getElementById("statRewards");
@@ -489,6 +508,10 @@ const statProgress = document.getElementById("statProgress");
 const statProgressText = document.getElementById("statProgressText");
 const levelBox = document.getElementById("levelBox");
 const playerLevel = document.getElementById("playerLevel");
+const badge5 = document.getElementById("badge5");
+const badge10 = document.getElementById("badge10");
+const badge25 = document.getElementById("badge25");
+const badge50 = document.getElementById("badge50");
 const playerRank = document.getElementById("playerRank");
 const playerXP = document.getElementById("playerXP");
 const levelProgress = document.getElementById("levelProgress");
@@ -875,6 +898,10 @@ async function loadPlayerLevel() {
   }
 
   const result = levelData[0];
+  badge5.style.opacity = result.player_level >= 5 ? "1" : "0.4";
+badge10.style.opacity = result.player_level >= 10 ? "1" : "0.4";
+badge25.style.opacity = result.player_level >= 25 ? "1" : "0.4";
+badge50.style.opacity = result.player_level >= 50 ? "1" : "0.4";
 
   playerLevel.textContent = "LEVEL " + result.player_level;
   playerRank.textContent = result.player_rank.toUpperCase();
