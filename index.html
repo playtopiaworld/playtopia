@@ -308,6 +308,7 @@ async function claimDaily() {
   loadLeaderboard();
   await updatePlayerRankBadge();
   await loadAchievements();
+  await loadPlayerStats();
 
   dailyMessage.textContent = "You received 10 demo coins! 🎉";
   dailyButton.disabled = true;
@@ -410,9 +411,10 @@ async function startGame() {
       updateDashboard();
       loadLeaderboard();
       await updatePlayerRankBadge();
+      await loadAchievements();
+      await loadPlayerStats();
 
       alert("Game over! You earned 10 demo coins! 🎉");
-      await loadAchievements();
     }
   }, 1000);
 }
@@ -747,6 +749,70 @@ async function loadAchievements() {
     achievementsList.appendChild(card);
   });
 }
+
+async function loadPlayerStats() {
+  statsBox.style.display = "block";
+
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    statsBox.style.display = "none";
+    return;
+  }
+
+  const { data: profile, error: profileError } =
+    await supabaseClient
+      .from("profiles")
+      .select("coins, games_played")
+      .eq("id", user.id)
+      .single();
+
+  if (profileError) {
+    console.error("Stats profile error:", profileError.message);
+    return;
+  }
+
+  const { count, error: rewardError } =
+    await supabaseClient
+      .from("wallet_transactions")
+      .select("*", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .eq("reason", "Daily Reward");
+
+  if (rewardError) {
+    console.error("Stats rewards error:", rewardError.message);
+    return;
+  }
+
+  const { data: achievements, error: achievementError } =
+    await supabaseClient
+      .from("player_achievements")
+      .select("achievement_key");
+
+  if (achievementError) {
+    console.error("Stats achievements error:", achievementError.message);
+    return;
+  }
+
+  const unlockedCount = achievements ? achievements.length : 0;
+  const percentage = Math.round((unlockedCount / 5) * 100);
+
+  statCoins.textContent =
+    Number(profile.coins).toLocaleString();
+
+  statGames.textContent =
+    Number(profile.games_played).toLocaleString();
+
+  statRewards.textContent =
+    Number(count || 0).toLocaleString();
+
+  statAchievements.textContent = unlockedCount + "/5";
+
+  statProgress.style.width = percentage + "%";
+
+  statProgressText.textContent = percentage + "% completed";
+}
   
   
   
@@ -772,10 +838,12 @@ function updateAuthUI(session) {
     loadPlayerProfile(user);
     loadLeaderboard();
     loadAchievements();
+    loadPlayerStats();
 
   } else {
     leaderboardBox.style.display = "none";
     achievementsBox.style.display = "none";
+    statsBox.style.display = "none";
     googleLogin.style.display = "inline-block";
     googleLogin.disabled = false;
     userBox.style.display = "none";
