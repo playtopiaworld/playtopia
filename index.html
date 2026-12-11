@@ -188,6 +188,24 @@ Continue with Google
   </div>
 
 </section>
+
+<section id="levelBox" style="display:none;background:linear-gradient(135deg,#7141a5,#b47be0);color:white;padding:25px;border-radius:24px;margin:20px auto;max-width:600px;text-align:center;box-shadow:0 5px 20px #dfccef">
+
+  <h2>⭐ Player Level</h2>
+  <div style="font-size:48px">🌱</div>
+
+  <h1 id="playerLevel">LEVEL 1</h1>
+  <h3 id="playerRank">NEWBIE</h3>
+
+  <p id="playerXP">0 / 100 XP</p>
+
+  <div style="background:#ffffff55;border-radius:20px;height:14px;overflow:hidden;margin:15px 0">
+    <div id="levelProgress" style="width:0%;height:14px;background:#ffe49a;border-radius:20px"></div>
+  </div>
+
+  <small id="levelNext">100 XP until Level 2</small>
+
+</section>
   
   
   
@@ -309,6 +327,7 @@ async function claimDaily() {
   await updatePlayerRankBadge();
   await loadAchievements();
   await loadPlayerStats();
+  await loadPlayerLevel();
 
   dailyMessage.textContent = "You received 10 demo coins! 🎉";
   dailyButton.disabled = true;
@@ -413,6 +432,7 @@ async function startGame() {
       await updatePlayerRankBadge();
       await loadAchievements();
       await loadPlayerStats();
+      await loadPlayerLevel();
 
       alert("Game over! You earned 10 demo coins! 🎉");
     }
@@ -467,6 +487,12 @@ const statRewards = document.getElementById("statRewards");
 const statAchievements = document.getElementById("statAchievements");
 const statProgress = document.getElementById("statProgress");
 const statProgressText = document.getElementById("statProgressText");
+const levelBox = document.getElementById("levelBox");
+const playerLevel = document.getElementById("playerLevel");
+const playerRank = document.getElementById("playerRank");
+const playerXP = document.getElementById("playerXP");
+const levelProgress = document.getElementById("levelProgress");
+const levelNext = document.getElementById("levelNext");
   
 const playerRankBadge = document.getElementById("playerRankBadge");
   
@@ -814,6 +840,62 @@ async function loadPlayerStats() {
   statProgressText.textContent = percentage + "% completed";
 }
   
+async function loadPlayerLevel() {
+  levelBox.style.display = "block";
+
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    levelBox.style.display = "none";
+    return;
+  }
+
+  const { data: profile, error } = await supabaseClient
+    .from("profiles")
+    .select("xp")
+    .eq("id", user.id)
+    .single();
+
+  if (error) {
+    console.error("Player level error:", error.message);
+    return;
+  }
+
+  const xp = Number(profile.xp) || 0;
+
+  const { data: levelData, error: levelError } =
+    await supabaseClient.rpc("get_player_level", {
+      p_xp: xp
+    });
+
+  if (levelError || !levelData || !levelData.length) {
+    console.error("Level calculation error:", levelError?.message);
+    return;
+  }
+
+  const result = levelData[0];
+
+  playerLevel.textContent = "LEVEL " + result.player_level;
+  playerRank.textContent = result.player_rank.toUpperCase();
+
+  playerXP.textContent =
+    result.xp_in_level + " / " + result.xp_needed + " XP";
+
+  const percentage =
+    (result.xp_in_level / result.xp_needed) * 100;
+
+  levelProgress.style.width = percentage + "%";
+
+  if (result.player_level >= 50) {
+    levelNext.textContent = "MAX LEVEL REACHED! 💎";
+  } else {
+    levelNext.textContent =
+      (result.xp_needed - result.xp_in_level) +
+      " XP until Level " + (result.player_level + 1);
+  }
+}
+  
   
   
   
@@ -839,11 +921,13 @@ function updateAuthUI(session) {
     loadLeaderboard();
     loadAchievements();
     loadPlayerStats();
+    loadPlayerLevel();
 
   } else {
     leaderboardBox.style.display = "none";
     achievementsBox.style.display = "none";
     statsBox.style.display = "none";
+    levelBox.style.display = "none";
     googleLogin.style.display = "inline-block";
     googleLogin.disabled = false;
     userBox.style.display = "none";
