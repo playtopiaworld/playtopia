@@ -225,6 +225,30 @@ Continue with Google
   </div>
 
 </section>
+  <div id="levelUpPopup" style="display:none;position:fixed;inset:0;background:#0009;z-index:9999;align-items:center;justify-content:center;padding:20px">
+
+  <div style="background:linear-gradient(135deg,#fff0c2,#ffffff,#f5ddff);color:#7141a5;padding:30px 20px;border-radius:25px;text-align:center;width:100%;max-width:350px;box-shadow:0 10px 35px #0005">
+
+    <div style="font-size:60px">🎉</div>
+
+    <h1 style="margin:10px 0">LEVEL UP!</h1>
+
+    <h2 id="popupLevel" style="color:#b47be0">LEVEL 5</h2>
+
+    <h2 id="popupRank">🌱 BEGINNER</h2>
+
+    <p id="popupMessage">You've unlocked a new badge!</p>
+
+    <div style="background:#ffe49a;padding:12px;border-radius:15px;font-weight:bold;margin:15px 0">
+      🏅 NEW BADGE UNLOCKED!
+    </div>
+
+    <button onclick="closeLevelUpPopup()" style="background:#7141a5;color:white;border:none;padding:12px 30px;border-radius:20px;font-size:16px;font-weight:bold">
+      AWESOME!
+    </button>
+
+  </div>
+  </div>
   
   
   
@@ -508,6 +532,10 @@ const statProgress = document.getElementById("statProgress");
 const statProgressText = document.getElementById("statProgressText");
 const levelBox = document.getElementById("levelBox");
 const playerLevel = document.getElementById("playerLevel");
+const levelUpPopup = document.getElementById("levelUpPopup");
+const popupLevel = document.getElementById("popupLevel");
+const popupRank = document.getElementById("popupRank");
+const popupMessage = document.getElementById("popupMessage");
 const badge5 = document.getElementById("badge5");
 const badge10 = document.getElementById("badge10");
 const badge25 = document.getElementById("badge25");
@@ -898,6 +926,26 @@ async function loadPlayerLevel() {
   }
 
   const result = levelData[0];
+  const levelStorageKey = "playtopia_last_level_" + user.id;
+const savedLevel = localStorage.getItem(levelStorageKey);
+
+if (savedLevel === null) {
+  localStorage.setItem(levelStorageKey, result.player_level);
+} else {
+  const previousLevel = Number(savedLevel);
+
+  if (
+    result.player_level > previousLevel &&
+    [5, 10, 25, 50].includes(result.player_level)
+  ) {
+    popupLevel.textContent = "LEVEL " + result.player_level;
+    popupRank.textContent = "🏆 " + result.player_rank.toUpperCase();
+    popupMessage.textContent = "You've unlocked a new milestone badge!";
+    levelUpPopup.style.display = "flex";
+  }
+
+  localStorage.setItem(levelStorageKey, result.player_level);
+}
  function styleBadge(badge, unlocked, title, emoji) {
   badge.style.opacity = unlocked ? "1" : "0.45";
   badge.style.background = unlocked ? "#ffe49a" : "#ffffff33";
@@ -1073,6 +1121,10 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
 
 updateDashboard();
 renderGames();
+
+function closeLevelUpPopup() {
+  levelUpPopup.style.display = "none";
+}
 
 </script>
 
