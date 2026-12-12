@@ -69,8 +69,14 @@ button{
 .reward{border:0;background:#7855e9;color:white;padding:12px 18px;border-radius:10px;font-weight:bold}
 .reward:disabled{background:#aaa;cursor:not-allowed}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:15px}
-.game{background:white;border-radius:16px;overflow:hidden;box-shadow:0 3px 12px #ddd}
-.thumb{height:120px;display:grid;place-items:center;font-size:55px}
+.game{
+  background:transparent;
+  border:1px solid #e63946;
+  border-radius:12px;
+  overflow:hidden;
+  box-shadow:none;
+}
+  .thumb{height:120px;display:grid;place-items:center;font-size:55px}
 .game-info{padding:13px}
 .game-info p{font-size:13px;color:#777}
 .play{width:100%;padding:11px;border:0;border-radius:9px;background:#7855e9;color:white;font-weight:bold}
