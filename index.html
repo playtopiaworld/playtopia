@@ -64,7 +64,13 @@ main{max-width:1050px;margin:auto;padding:22px 16px}
 }
 .section{margin-top:28px}
 .section h2{font-size:21px}
-.daily{background:#fff1c9;padding:18px;border-radius:15px}
+.daily{
+  background:transparent;
+  padding:18px;
+  border:1px solid #e63946;
+  border-radius:12px;
+  box-shadow:none;
+}
 button{
   cursor:pointer;
   background:transparent;
@@ -79,8 +85,21 @@ button{
   color:#ff0000;
   box-shadow:none;
   }
-.reward{border:0;background:#7855e9;color:white;padding:12px 18px;border-radius:10px;font-weight:bold}
-.reward:disabled{background:#aaa;cursor:not-allowed}
+.reward{
+  border:1px solid #e63946;
+  background:transparent;
+  color:#e63946;
+  padding:12px 18px;
+  border-radius:10px;
+  font-weight:bold;
+}
+.reward:disabled{
+  background:transparent;
+  color:#e63946;
+  border:1px solid #e63946;
+  opacity:0.5;
+  cursor:not-allowed;
+}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:15px}
 .game{
   background:transparent;
@@ -106,7 +125,17 @@ button{
 #gameArea{display:none;background:white;padding:22px;border-radius:16px;margin-top:20px;text-align:center}
 #target{font-size:55px;border:0;background:#ffe1ef;border-radius:50%;padding:20px}
 #target:disabled{opacity:.5}
-#search{width:100%;padding:14px;border:1px solid #ddd;border-radius:12px;margin-top:10px;font-size:15px}
+#search{
+  width:100%;
+  padding:14px;
+  border:1px solid #e63946;
+  border-radius:10px;
+  margin-top:10px;
+  font-size:15px;
+  background:transparent;
+  color:#e63946;
+  outline:none;
+}
 #authBox{background:white;padding:22px;border-radius:18px;margin:20px auto;max-width:600px;text-align:center;box-shadow:0 3px 12px #ddd}
 footer{
   text-align:center;
@@ -150,7 +179,7 @@ Continue with Google
 </section>
 
 
-<section id="profileBox" style="display:none;background:white;padding:22px;border-radius:18px;margin:20px auto;max-width:600px;text-align:center;box-shadow:0 3px 12px #ddd">
+<section id="profileBox" style="display:none;background:transparent;padding:22px;border-radius:18px;margin:20px auto;max-width:600px;text-align:center;border:1px solid #e63946;box-shadow:none">
   <h2>👤 My Player Profile</h2>
   <img id="profileAvatar" src="" alt="Player avatar" style="width:85px;height:85px;border-radius:50%;object-fit:cover;display:none">
   <h3>
