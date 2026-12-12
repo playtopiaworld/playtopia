@@ -11,25 +11,33 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f7f5ff;color:#282342}
 header{
-  background:#e63946;
+  background:transparent;
   padding:16px 5%;
   display:flex;
   justify-content:space-between;
   align-items:center;
-  box-shadow:0 2px 12px #b52b35;
+  box-shadow:none;
+  border:1px solid #e63946;
   position:sticky;
   top:0;
   z-index:5;
 }
-.logo{font-size:22px;font-weight:900;color:#ffffff}
-nav a{margin-left:12px;text-decoration:none;color:#ffffff;font-weight:bold;font-size:13px}
+.logo{font-size:22px;font-weight:900;color:#e63946}
+nav a{margin-left:12px;text-decoration:none;color:#e63946;font-weight:bold;font-size:13px;transition:color .2s}
 nav a:hover{
-  color:#ffd6d9;
+  color:#ff0000;
   transition:color .2s;
-  }
+}
 main{max-width:1050px;margin:auto;padding:22px 16px}
-.hero{background:linear-gradient(120deg,#dcd0ff,#ffe1ef);padding:30px 20px;border-radius:20px;text-align:center}
-.hero h1{font-size:32px;margin:5px}
+.hero{
+  background:transparent;
+  padding:30px 20px;
+  border:1px solid #e63946;
+  border-radius:12px;
+  text-align:center;
+  box-shadow:none;
+}
+  .hero h1{font-size:32px;margin:5px}
 .hero p{color:#554d69}
 .wallet{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:20px 0}
 .wallet-card{background:white;padding:20px;border-radius:16px;box-shadow:0 3px 12px #ddd}
