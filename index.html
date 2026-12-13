@@ -1094,15 +1094,15 @@ if (savedLevel === null) {
 }
  function styleBadge(badge, unlocked, title, emoji) {
   badge.style.opacity = unlocked ? "1" : "0.45";
-  badge.style.background = unlocked ? "#ffe49a" : "#ffffff33";
-  badge.style.color = unlocked ? "#7141a5" : "white";
-  badge.style.border = unlocked ? "2px solid #fff2bd" : "2px solid transparent";
-  badge.style.boxShadow = unlocked ? "0 4px 12px #3d205555" : "none";
+  badge.style.background = "transparent";
+  badge.style.color = "#e63946";
+  badge.style.border = "2px solid #e63946";
+  badge.style.boxShadow = "none";
   badge.style.fontWeight = "bold";
 
   badge.innerHTML = emoji + " " + title +
     "<br><small>" + (unlocked ? "✓ UNLOCKED" : "🔒 LOCKED") + "</small>";
-}
+ }
 
 styleBadge(badge5, result.player_level >= 5, "Beginner", "🌱");
 styleBadge(badge10, result.player_level >= 10, "Regular", "⭐");
