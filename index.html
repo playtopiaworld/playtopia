@@ -778,7 +778,7 @@ transactionHistory.innerHTML = transactions.map(transaction => {
         <div>
           <strong>${transaction.reason}</strong>
           <br>
-          <small style="color:#999">${date}</small>
+          <small style="color:#e63946">${date}</small>
         </div>
       </div>
       <strong style="color:#e63946;white-space:nowrap">
@@ -827,7 +827,7 @@ async function loadLeaderboard() {
   data.forEach(player => {
     const row = document.createElement("div");
     row.style.cssText =
-      "display:flex;align-items:center;gap:12px;padding:13px 8px;border-bottom:1px solid #eee";
+      "display:flex;align-items:center;gap:12px;padding:13px 8px;border-bottom:1px solid #e63946";
 
     const rank = document.createElement("strong");
     rank.textContent =
@@ -841,7 +841,7 @@ async function loadLeaderboard() {
     const avatar = document.createElement("img");
     avatar.alt = "";
     avatar.style.cssText =
-      "width:42px;height:42px;border-radius:50%;object-fit:cover;background:#eee";
+      "width:42px;height:42px;border-radius:50%;object-fit:cover;background:transparent;border:1px solid #e63946";
 
     if (player.avatar_url) {
       avatar.src = player.avatar_url;
@@ -858,14 +858,14 @@ async function loadLeaderboard() {
     const stats = document.createElement("small");
     stats.textContent =
       Number(player.games_played).toLocaleString() + " games played";
-    stats.style.cssText = "display:block;color:#999";
+    stats.style.cssText = "display:block;color:#e63946";
 
     info.append(username, stats);
 
     const coinsDisplay = document.createElement("strong");
     coinsDisplay.textContent =
       Number(player.coins).toLocaleString() + " 🪙";
-    coinsDisplay.style.color = "#8c55c9";
+    coinsDisplay.style.color = "#e63946";
 
     row.append(rank, avatar, info, coinsDisplay);
     leaderboardList.appendChild(row);
